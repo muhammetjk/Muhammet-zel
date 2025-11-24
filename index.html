@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kişisel Spor & Sağlık Takip Sistemim</title>
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --secondary: #228B22;
+            --light: #F5F5F5;
+            --dark: #333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .progress-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0% 25%, #ddd 25% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .plan-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .plan-btn {
+            flex: 1;
+            padding: 10px;
+            background: #eee;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .plan-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .day-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .day-btn {
+            background: #eee;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .day-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .exercise-list {
+            list-style-type: none;
+        }
+        
+        .exercise-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .exercise-item:last-child {
+            border-bottom: none;
+        }
+        
+        .completed {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .water-tracker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .water-bottle {
+            width: 80px;
+            height: 200px;
+            background: #e0f0ff;
+            border: 3px solid #4da6ff;
+            border-radius: 10px 10px 30px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .water-level {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: #4da6ff;
+            transition: height 0.5s;
+        }
+        
+        .water-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .water-btn {
+            padding: 8px 15px;
+            background: #4da6ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .nutrition-list {
+            list-style-type: none;
+        }
+        
+        .nutrition-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .check-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Spor Takip Sistemim</div>
+                <div class="user-info">
+                    <div>Hedef: 88 kg</div>
+                    <div class="progress-circle">%0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="plan-selector">
+            <button class="plan-btn active" data-plan="a">A Spor Planı (Dambıllı)</button>
+            <button class="plan-btn" data-plan="b">B Spor Planı (Aletsiz)</button>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2>Günlük Antrenman</h2>
+                <div class="day-navigation">
+                    <button class="day-btn" data-day="1">Pazartesi</button>
+                    <button class="day-btn" data-day="2">Salı</button>
+                    <button class="day-btn" data-day="3">Çarşamba</button>
+                    <button class="day-btn" data-day="4">Perşembe</button>
+                    <button class="day-btn" data-day="5">Cuma</button>
+                </div>
+                <ul class="exercise-list" id="exercise-list">
+                    <!-- JavaScript ile doldurulacak -->
+                </ul>
+            </div>
+            
+            <div class="card">
+                <h2>Su Takibi (Hedef: 4 Litre)</h2>
+                <div class="water-tracker">
+                    <div class="water-bottle">
+                        <div class="water-level" id="water-level" style="height: 0%;"></div>
+                    </div>
+                    <div>İçilen Su: <span id="water-consumed">0</span> / 4000 ml</div>
+                    <div class="water-buttons">
+                        <button class="water-btn" data-amount="250">250 ml</button>
+                        <button class="water-btn" data-amount="500">500 ml</button>
+                        <button class="water-btn" data-amount="1000">1000 ml</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Beslenme Planı</h2>
+                <ul class="nutrition-list" id="nutrition-list">
+                    <!-- JavaScript ile doldurulacak -->
+                </ul>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="current-weight">120</div>
+                <div class="stat-label">Mevcut Kilo (kg)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="days-completed">0</div>
+                <div class="stat-label">Tamamlanan Gün</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="workouts-done">0</div>
+                <div class="stat-label">Yapılan Antrenman</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="water-percentage">0%</div>
+                <div class="stat-label">Su Hedefi Tamamlanma</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Spor planları verisi
+        const workoutPlans = {
+            a: {
+                name: "A Spor Planı (Dambıllı)",
+                days: {
+                    1: {
+                        name: "Kardiyo + Bacak",
+                        exercises: [
+                            "Isınma (5 dk)",
+                            "Bisiklet (15 dk) - 2 dk normal, 1 dk hızlı (5 kez tekrar)",
+                            "Squat (10-15 tekrar)",
+                            "Glute bridge (15 tekrar)",
+                            "Step-up (her bacak 10 tekrar)",
+                            "Soğuma (3 dk)"
+                        ]
+                    },
+                    2: {
+                        name: "Üst Vücut (Dambıl)",
+                        exercises: [
+                            "Dumbbell shoulder press (10-12 tekrar)",
+                            "Dumbbell row (her kol 10-12 tekrar)",
+                            "Biceps curl (12-15 tekrar)",
+                            "Triceps overhead extension (12 tekrar)",
+                            "Duvar/masa şınavı (10-12 tekrar)"
+                        ]
+                    },
+                    3: {
+                        name: "Yürüyüş + Karın",
+                        exercises: [
+                            "Yürüyüş/bisiklet (20 dk)",
+                            "Plank (20-25 sn)",
+                            "Dead bug (10 tekrar)",
+                            "Diz çekme crunch (10-12 tekrar)"
+                        ]
+                    },
+                    4: {
+                        name: "Kardiyo (Yağ Yakma)",
+                        exercises: [
+                            "Yerinde hızlı adım (30 sn çalış, 30 sn dinlen)",
+                            "Yavaş mountain climber (30 sn çalış, 30 sn dinlen)",
+                            "Yan adım + kol kaldırma (30 sn çalış, 30 sn dinlen)",
+                            "Diz kaldırma (30 sn çalış, 30 sn dinlen)",
+                            "Step touch (30 sn çalış, 30 sn dinlen)",
+                            "Bisiklet 10 dk (orta tempo)"
+                        ]
+                    },
+                    5: {
+                        name: "Tam Vücut Güç",
+                        exercises: [
+                            "Goblet squat (10 tekrar)",
+                            "Dumbbell row (10 tekrar)",
+                            "Dambıl bench press (10 tekrar)",
+                            "Romanian deadlift (12 tekrar)",
+                            "Farmer carry (30 saniye)"
+                        ]
+                    }
+                }
+            },
+            b: {
+                name: "B Spor Planı (Aletsiz)",
+                days: {
+                    1: {
+                        name: "Tam Vücut",
+                        exercises: [
+                            "Squat (12 tekrar)",
+                            "Diz üstü şınav (10 tekrar)",
+                            "Glute bridge (15 tekrar)",
+                            "Bird dog (10 tekrar)",
+                            "Mountain climber (20 tekrar)"
+                        ]
+                    },
+                    2: {
+                        name: "Karın + Kardiyo",
+                        exercises: [
+                            "Plank (20-30 saniye)",
+                            "Dead bug (10 tekrar)",
+                            "Crunch (12 tekrar)",
+                            "Yerinde hızlı adım (1 dakika) - 3 set"
+                        ]
+                    },
+                    3: {
+                        name: "Üst Vücut (Aletsiz)",
+                        exercises: [
+                            "Masa kenarında eğik şınav (10 tekrar)",
+                            "Ters kol kaldırma (triceps) (15 tekrar)",
+                            "Su şişesiyle yan kaldırma (12 tekrar)",
+                            "Omuz ısınma - kol çevirme (1 dakika)"
+                        ]
+                    },
+                    4: {
+                        name: "Yağ Yakma",
+                        exercises: [
+                            "Jumping jack (40 sn çalış, 20 sn dinlen)",
+                            "Yan adım + kol kaldırma (40 sn çalış, 20 sn dinlen)",
+                            "Diz çekme yürüyüş (40 sn çalış, 20 sn dinlen)",
+                            "Step touch (40 sn çalış, 20 sn dinlen)",
+                            "Yavaş mountain climber (40 sn çalış, 20 sn dinlen)"
+                        ]
+                    }
+                }
+            }
+        };
+
+        // Beslenme planı
+        const nutritionPlan = {
+            breakfast: [
+                "Yumurta + ekmek + çay (2 haşlanmış veya 2 omlet yumurta, 1-2 dilim ekmek, salatalık-domates)",
+                "Yoğurt + yulaf (4-5 kaşık yulaf, 4-5 kaşık yoğurt, 1 adet meyve)",
+                "Peynirli tost (1 tam buğday ekmeği, dil peyniri veya beyaz peynir, yanına salata)"
+            ],
+            lunch: [
+                "Tavuk + makarna/bulgur + salata (150-200 gr tavuk, 3-4 kaşık bulgur veya makarna, bol salata)",
+                "Ton balıklı dürüm (Lavaş veya ekmek, ton balığı, bol yeşillik, yoğurt veya light mayo)",
+                "Menemen + peynir (2-3 yumurtalı menemen, 1 dilim ekmek, yanına ayran)"
+            ],
+            dinner: [
+                "Tavuk sote + yoğurt",
+                "Kuru fasulye + yoğurt (ekmek az)",
+                "Mercimek çorbası + 1 dilim ekmek",
+                "Balık + salata",
+                "Sebze yemeği + yoğurt"
+            ],
+            snack: [
+                "1 elma",
+                "1 muz",
+                "10-12 adet fındık-badem",
+                "Yoğurt"
+            ]
+        };
+
+        // Uygulama durumu
+        let state = {
+            currentPlan: 'a',
+            currentDay: 1,
+            waterConsumed: 0,
+            completedExercises: {},
+            completedNutrition: {},
+            currentWeight: 120,
+            targetWeight: 88,
+            workoutsCompleted: 0,
+            daysCompleted: 0
+        };
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            loadState();
+            initializeEventListeners();
+            renderWorkoutPlan();
+            renderNutritionPlan();
+            updateWaterTracker();
+            updateStats();
+        });
+
+        // Durumu yükle (localStorage'dan)
+        function loadState() {
+            const savedState = localStorage.getItem('fitnessTrackerState');
+            if (savedState) {
+                state = {...state, ...JSON.parse(savedState)};
+            }
+        }
+
+        // Durumu kaydet (localStorage'a)
+        function saveState() {
+            localStorage.setItem('fitnessTrackerState', JSON.stringify(state));
+        }
+
+        // Event listener'ları başlat
+        function initializeEventListeners() {
+            // Plan seçici butonları
+            document.querySelectorAll('.plan-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.plan-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    state.currentPlan = this.dataset.plan;
+                    state.currentDay = 1; // Plan değişince ilk güne dön
+                    renderWorkoutPlan();
+                    saveState();
+                });
+            });
+
+            // Gün navigasyon butonları
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    state.currentDay = parseInt(this.dataset.day);
+                    renderWorkoutPlan();
+                    saveState();
+                });
+            });
+
+            // Su butonları
+            document.querySelectorAll('.water-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const amount = parseInt(this.dataset.amount);
+                    state.waterConsumed += amount;
+                    updateWaterTracker();
+                    saveState();
+                });
+            });
+
+            // İlerleme çemberini güncelle
+            updateProgressCircle();
+        }
+
+        // Antrenman planını render et
+        function renderWorkoutPlan() {
+            const exerciseList = document.getElementById('exercise-list');
+            exerciseList.innerHTML = '';
+            
+            const plan = workoutPlans[state.currentPlan];
+            const day = plan.days[state.currentDay];
+            
+            // Gün butonlarını güncelle
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.dataset.day) === state.currentDay) {
+                    btn.classList.add('active');
+                }
+                
+                // Eğer plan B ise sadece 4 gün göster
+                if (state.currentPlan === 'b' && parseInt(btn.dataset.day) > 4) {
+                    btn.style.display = 'none';
+                } else {
+                    btn.style.display = 'block';
+                }
+            });
+            
+            if (!day) return;
+            
+            // Egzersizleri listele
+            day.exercises.forEach((exercise, index) => {
+                const li = document.createElement('li');
+                li.className = 'exercise-item';
+                
+                const exerciseId = `${state.currentPlan}-${state.currentDay}-${index}`;
+                const isCompleted = state.completedExercises[exerciseId];
+                
+                if (isCompleted) {
+                    li.classList.add('completed');
+                }
+                
+                li.innerHTML = `
+                    <span>${exercise}</span>
+                    <button class="check-btn" data-id="${exerciseId}">${isCompleted ? '✓' : 'Tamamla'}</button>
+                `;
+                
+                exerciseList.appendChild(li);
+                
+                // Tamamlama butonuna event listener ekle
+                li.querySelector('.check-btn').addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    state.completedExercises[id] = !state.completedExercises[id];
+                    
+                    if (state.completedExercises[id]) {
+                        state.workoutsCompleted++;
+                    } else {
+                        state.workoutsCompleted--;
+                    }
+                    
+                    // Tüm egzersizler tamamlandı mı kontrol et
+                    checkDayCompletion();
+                    
+                    renderWorkoutPlan();
+                    updateStats();
+                    saveState();
+                });
+            });
+        }
+
+        // Beslenme planını render et
+        function renderNutritionPlan() {
+            const nutritionList = document.getElementById('nutrition-list');
+            nutritionList.innerHTML = '';
+            
+            // Kahvaltı
+            const breakfastItem = document.createElement('li');
+            breakfastItem.className = 'nutrition-item';
+            const breakfastId = 'breakfast';
+            const isBreakfastCompleted = state.completedNutrition[breakfastId];
+            
+            if (isBreakfastCompleted) {
+                breakfastItem.classList.add('completed');
+            }
+            
+            breakfastItem.innerHTML = `
+                <div>
+                    <strong>Kahvaltı:</strong> ${nutritionPlan.breakfast[0]}
+                </div>
+                <button class="check-btn" data-id="${breakfastId}">${isBreakfastCompleted ? '✓' : 'Tamamla'}</button>
+            `;
+            nutritionList.appendChild(breakfastItem);
+            
+            // Öğle yemeği
+            const lunchItem = document.createElement('li');
+            lunchItem.className = 'nutrition-item';
+            const lunchId = 'lunch';
+            const isLunchCompleted = state.completedNutrition[lunchId];
+            
+            if (isLunchCompleted) {
+                lunchItem.classList.add('completed');
+            }
+            
+            lunchItem.innerHTML = `
+                <div>
+                    <strong>Öğle Yemeği:</strong> ${nutritionPlan.lunch[0]}
+                </div>
+                <button class="check-btn" data-id="${lunchId}">${isLunchCompleted ? '✓' : 'Tamamla'}</button>
+            `;
+            nutritionList.appendChild(lunchItem);
+            
+            // Akşam yemeği
+            const dinnerItem = document.createElement('li');
+            dinnerItem.className = 'nutrition-item';
+            const dinnerId = 'dinner';
+            const isDinnerCompleted = state.completedNutrition[dinnerId];
+            
+            if (isDinnerCompleted) {
+                dinnerItem.classList.add('completed');
+            }
+            
+            dinnerItem.innerHTML = `
+                <div>
+                    <strong>Akşam Yemeği:</strong> ${nutritionPlan.dinner[0]}
+                </div>
+                <button class="check-btn" data-id="${dinnerId}">${isDinnerCompleted ? '✓' : 'Tamamla'}</button>
+            `;
+            nutritionList.appendChild(dinnerItem);
+            
+            // Ara öğün
+            const snackItem = document.createElement('li');
+            snackItem.className = 'nutrition-item';
+            const snackId = 'snack';
+            const isSnackCompleted = state.completedNutrition[snackId];
+            
+            if (isSnackCompleted) {
+                snackItem.classList.add('completed');
+            }
+            
+            snackItem.innerHTML = `
+                <div>
+                    <strong>Ara Öğün:</strong> ${nutritionPlan.snack[0]}
+                </div>
+                <button class="check-btn" data-id="${snackId}">${isSnackCompleted ? '✓' : 'Tamamla'}</button>
+            `;
+            nutritionList.appendChild(snackItem);
+            
+            // Tamamlama butonlarına event listener ekle
+            document.querySelectorAll('#nutrition-list .check-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    state.completedNutrition[id] = !state.completedNutrition[id];
+                    renderNutritionPlan();
+                    saveState();
+                });
+            });
+        }
+
+        // Su takipçisini güncelle
+        function updateWaterTracker() {
+            const waterLevel = document.getElementById('water-level');
+            const waterConsumedElement = document.getElementById('water-consumed');
+            const waterPercentage = Math.min((state.waterConsumed / 4000) * 100, 100);
+            
+            waterLevel.style.height = `${waterPercentage}%`;
+            waterConsumedElement.textContent = state.waterConsumed;
+            
+            // İstatistikleri güncelle
+            document.getElementById('water-percentage').textContent = `${Math.round(waterPercentage)}%`;
+        }
+
+        // İstatistikleri güncelle
+        function updateStats() {
+            document.getElementById('current-weight').textContent = state.currentWeight;
+            document.getElementById('days-completed').textContent = state.daysCompleted;
+            document.getElementById('workouts-done').textContent = state.workoutsCompleted;
+            
+            // İlerleme çemberini güncelle
+            updateProgressCircle();
+        }
+
+        // İlerleme çemberini güncelle
+        function updateProgressCircle() {
+            const progress = ((state.currentWeight - 88) / (120 - 88)) * 100;
+            const progressCircle = document.querySelector('.progress-circle');
+            progressCircle.style.background = `conic-gradient(var(--primary) 0% ${100-progress}%, #ddd ${100-progress}% 100%)`;
+            progressCircle.textContent = `${Math.round(100-progress)}%`;
+        }
+
+        // Gün tamamlanmasını kontrol et
+        function checkDayCompletion() {
+            const plan = workoutPlans[state.currentPlan];
+            const day = plan.days[state.currentDay];
+            let allCompleted = true;
+            
+            day.exercises.forEach((exercise, index) => {
+                const exerciseId = `${state.currentPlan}-${state.currentDay}-${index}`;
+                if (!state.completedExercises[exerciseId]) {
+                    allCompleted = false;
+                }
+            });
+            
+            if (allCompleted && !state.completedDays) {
+                state.completedDays = {};
+            }
+            
+            if (allCompleted && !state.completedDays[`${state.currentPlan}-${state.currentDay}`]) {
+                state.completedDays[`${state.currentPlan}-${state.currentDay}`] = true;
+                state.daysCompleted++;
+                
+                // Kilo güncellemesi (basit bir simülasyon)
+                if (state.daysCompleted % 7 === 0) { // Haftada bir
+                    state.currentWeight -= 0.5; // Haftada 0.5 kg kayıp
+                }
+            }
+        }
+    </script>
+</body>
+</html>
